@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Utils/Utils.fsproj" />
+  </Folder>
+  <Project Path="AdventOfCodeConsole.fsproj" />
+</Solution>

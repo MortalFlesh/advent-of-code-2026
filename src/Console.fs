@@ -2,7 +2,7 @@ namespace MF.AdventOfCode
 
 module Console =
     open System.IO
-    open MF.ConsoleApplication
+    open Feather.ConsoleApplication
     open MF.Utils
 
     let commandHelp lines = lines |> String.concat "\n\n" |> Some

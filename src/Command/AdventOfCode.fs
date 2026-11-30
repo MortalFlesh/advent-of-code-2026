@@ -3,10 +3,10 @@ namespace MF.AdventOfCode.Command
 [<RequireQualifiedAccess>]
 module AdventOfCode =
     open System.IO
-    open MF.ConsoleApplication
+    open Feather.ConsoleApplication
     open MF.AdventOfCode.Console
-    open MF.ErrorHandling
-    open MF.ErrorHandling.Result.Operators
+    open Feather.ErrorHandling
+    open Feather.ErrorHandling.Result.Operators
     open MF.Utils
 
     // todo - add more days here ...
