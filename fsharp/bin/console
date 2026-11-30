@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+
+APP="AdventOfCodeConsole"
+NET="net10.0"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+CONSOLE="$ROOT/bin/Debug/$NET/$APP.dll"
+if [ ! -f "$CONSOLE" ]; then
+    CONSOLE="$ROOT/bin/Release/$NET/$APP.dll"
+fi
+
+dotnet "$CONSOLE" "$@"

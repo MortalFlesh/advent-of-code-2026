@@ -6,13 +6,12 @@
 x64/
 x86/
 bld/
-[Bb]in/
+**/[Bb]in/*
 [Oo]bj/
 [Ll]og/
 AssemblyInfo.fs
 
-!bin/tests
-!bin/console
+!**/bin/console
 
 # ionide
 .ionide/
@@ -28,3 +27,6 @@ paket-files/
 dist
 
 global.json
+
+# Haskell
+dist-newstyle/
