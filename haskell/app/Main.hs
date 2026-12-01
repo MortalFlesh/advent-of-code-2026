@@ -1,13 +1,14 @@
 module Main (main) where
 
 import Data.List (partition)
-import Days.Day00 qualified as Day00
 import System.Directory (doesFileExist)
 import System.Environment (getArgs)
 import System.Exit (exitFailure)
 import System.IO (hPutStrLn, stderr)
 import Text.Read (readMaybe)
 import Utils (readContent, readLines, trim)
+import Days.Day00 qualified as Day00
+import Days.Day01 qualified as Day01
 
 data Puzzle = First | Second
 
@@ -22,6 +23,8 @@ data Args = Args
 solve :: Int -> Puzzle -> Maybe ([String] -> String)
 solve 0 First = Just (show . Day00.task1)
 solve 0 Second = Just (show . Day00.task2)
+solve 1 First = Just (show . Day01.task1)
+solve 1 Second = Just (show . Day01.task2)
 solve _ _ = Nothing
 
 usage :: String

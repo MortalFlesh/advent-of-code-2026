@@ -145,3 +145,41 @@ total = sum . filter even . map (* 2)
 
 - List functions take the list as the last argument, like `List.map f xs`, so pipelines work the same way.
 - Haskell infers types in any order, so it does not need the data-first pipe; that is why right-to-left `$` and `.` are the norm.
+
+#### Sorting
+
+| F#                        | Haskell              | Import                         |
+| ------------------------- | -------------------- | ------------------------------ |
+| `List.sort`               | `sort`               | `Data.List`                    |
+| `List.sortBy f`           | `sortOn f`           | `Data.List`                    |
+| `List.sortByDescending f` | `sortOn (Down . f)`  | `Data.List`, `Data.Ord (Down)` |
+| `List.sortWith compare`   | `sortBy compare`     | `Data.List`                    |
+
+Haskell's `sortBy` takes a comparison function (`a -> a -> Ordering`), like F#'s `List.sortWith`. The key-projection version is `sortOn`. `Down` is a wrapper type whose ordering is reversed.
+
+```haskell
+sortOn length ["ccc", "a", "bb"]            -- ["a","bb","ccc"]
+sortOn (Down . length) ["ccc", "a", "bb"]   -- ["ccc","bb","a"]
+```
+
+#### Grouping
+
+`group` and `groupBy` only merge *adjacent* equal elements, and `groupBy` takes an equality test, not a key function:
+
+```haskell
+group "aabba"   -- ["aa","bb","a"]   the two runs of 'a' stay separate
+```
+
+Two ways to get F#'s `List.groupBy f`:
+
+```haskell
+-- 1. sort first, then group; `on` (Data.Function) builds the equality test from a key function
+groupBy ((==) `on` length) (sortOn length ["a", "bb", "c", "dd"])
+-- [["a","c"],["bb","dd"]]   only the groups, no (key, group) pairs
+
+-- 2. build a Map (import Data.Map qualified as Map); keeps the keys, like F#
+Map.fromListWith (++) [(length w, [w]) | w <- ["a", "bb", "c", "dd"]]
+-- fromList [(1,["c","a"]),(2,["dd","bb"])]
+```
+
+`fromListWith` takes the function that combines values landing on the same key. For counts per key (like `List.countBy`), combine with `(+)` and use `1` as the value.

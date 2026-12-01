@@ -19,6 +19,7 @@ library
     hs-source-dirs:   src
     exposed-modules:
         Days.Day00
+        Days.Day01
         Utils
 
 executable advent-of-code

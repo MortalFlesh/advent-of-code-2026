@@ -12,6 +12,34 @@ module AdventOfCode =
     // todo - add more days here ...
 
     [<RequireQualifiedAccess>]
+    module private Day1 =
+        let task1 (input: string list) =
+            input
+            |> List.choose Int.tryParse
+            |> List.groupBy id
+            |> List.sortByDescending (snd >> List.length)
+            //|> tee (printfn "grouped.sorted: %A")
+            |> List.map fst
+            |> function
+                | [] | [_] | [_;_] -> []
+                | one :: two :: three :: _ -> [ one; two; three ]
+            //|> tee (printfn "top3: %A")
+            |> List.fold ( * ) 1
+
+        let task2 (input: string list) =
+            input
+            |> List.choose Int.tryParse
+            |> List.groupBy id
+            |> List.sortBy (snd >> List.length)
+            //|> tee (printfn "grouped.sorted: %A")
+            |> List.map fst
+            |> function
+                | [] | [_] | [_;_] -> []
+                | one :: two :: three :: _ -> [ one; two; three ]
+            //|> tee (printfn "top3: %A")
+            |> List.fold ( * ) 1
+
+    [<RequireQualifiedAccess>]
     module private DayExample =
         let task1 (input: string list) =
             input
@@ -79,6 +107,14 @@ module AdventOfCode =
                 if firstPuzzle
                 then inputLines |> DayExample.task1 |> int64
                 else inputLines |> DayExample.task2
+
+            return! handleResult int64 result
+
+        | 1 ->
+            let result =
+                if firstPuzzle
+                then inputLines |> Day1.task1
+                else inputLines |> Day1.task2
 
             return! handleResult int64 result
         | day ->
