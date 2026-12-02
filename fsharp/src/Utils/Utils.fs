@@ -102,6 +102,9 @@ module String =
         | empty when empty |> String.IsNullOrEmpty -> Some ()
         | _ -> None
 
+    let toCharList (s: string) = s |> Seq.toList
+    let ofCharList (chars: char list) = String.Concat(chars)
+
 [<RequireQualifiedAccess>]
 module Int =
     open System

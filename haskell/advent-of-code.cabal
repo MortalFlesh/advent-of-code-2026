@@ -20,6 +20,7 @@ library
     exposed-modules:
         Days.Day00
         Days.Day01
+        Days.Day02
         Utils
 
 executable advent-of-code

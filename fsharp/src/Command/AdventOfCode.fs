@@ -40,6 +40,117 @@ module AdventOfCode =
             |> List.fold ( * ) 1
 
     [<RequireQualifiedAccess>]
+    module private Day2 =
+        // red -> r, orange -> o, yellow -> y, green -> g, blue -> b, violet -> v
+        let waypoints = "roygbv"
+        let waypointsMap = Map.ofList [
+            'r', 0
+            'o', 1
+            'y', 2
+            'g', 3
+            'b', 4
+            'v', 5
+        ]
+
+        type Instruction = char
+        type Instructions = Instruction list
+        type Distance = int
+
+        let isDebug = false
+        let debug (msg: string) = if isDebug then printf "%s" msg
+        let debugN (msg: string) = if isDebug then printfn "%s" msg
+
+        let task1 (input: string list) =
+            let instructions =
+                match input with
+                | [] -> failwith "Empty input"
+                | instructions :: _ -> instructions |> String.toCharList
+
+            if instructions.Length < 20 then
+                printfn "Instructions: %s" (instructions |> String.ofCharList)
+
+            let directDistance target current =
+                debug "[D] "
+                let currentI = waypointsMap[current] |> tee (sprintf "%A[%A] -> " current >> debug)
+                let targetI = waypointsMap[target] |> tee (sprintf "%A[%A]" target >> debug)
+
+                let distance = targetI - currentI
+
+                if distance <= 0 then distance + waypoints.Length
+                else distance
+                |> tee (sprintf " = %A" >> debugN)
+
+            let start = 'r'
+            let distance =
+                let rec travel: (Instructions * Instruction * Distance) -> Distance = function
+                    | [], _, distance -> distance |> tee (printfn "No more instructions -> %d")
+                    | next :: instructions, current, distance ->
+                        travel (instructions, next, distance + directDistance next current)
+                        |> tee (sprintf "%A -> %A = %A" current next >> debugN)
+
+                travel (instructions, start, 0)
+
+            distance
+
+        let (=>) a b = a, b
+
+        let furthestWaypoints = Map.ofList [
+            'r' => ['r'; 'v'; 'b'; 'g'; 'y'; 'o']
+            'o' => ['o'; 'r'; 'v'; 'b'; 'g'; 'y']
+            'y' => ['y'; 'o'; 'r'; 'v'; 'b'; 'g']
+            'g' => ['g'; 'y'; 'o'; 'r'; 'v'; 'b']
+            'b' => ['b'; 'g'; 'y'; 'o'; 'r'; 'v']
+            'v' => ['v'; 'b'; 'g'; 'y'; 'o'; 'r']
+        ]
+
+        let task2 (input: string list) =
+            let instructions =
+                match input with
+                | [] -> failwith "Empty input"
+                | instructions :: _ -> instructions |> String.toCharList
+
+            if instructions.Length < 20 then
+                printfn "Instructions: %s" (instructions |> String.ofCharList)
+
+            let directDistance target current =
+                debug "[D] "
+                let currentI = waypointsMap[current] |> tee (sprintf "%A[%A] -> " current >> debug)
+                let targetI = waypointsMap[target] |> tee (sprintf "%A[%A]" target >> debug)
+
+                let distance = targetI - currentI
+
+                if distance <= 0 then distance + waypoints.Length
+                else distance
+                |> tee (sprintf " = %A" >> debugN)
+
+            let (|Furthest|_|) (current: Instruction): Instructions -> Instructions option = function
+                | [] -> Some []
+                | [ onlyOne ] -> Some [ onlyOne ]
+                | instructions ->
+                    let indexOfFurthestAvailableWaypoint =
+                        furthestWaypoints[current]
+                        |> List.pick (fun wp -> instructions |> List.tryFindIndex ((=) wp))
+
+                    instructions[indexOfFurthestAvailableWaypoint] :: (instructions |> List.removeAt indexOfFurthestAvailableWaypoint)
+                    |> tee (sprintf "Reordered: %A" >> debugN)
+                    |> Some
+
+            let start = 'r'
+            let distance =
+                let rec travel: (Instructions * Instruction * Distance) -> Distance = fun (instructions, current, distance) ->
+                    match instructions, current, distance with
+                    | [], _, distance -> distance |> tee (printfn "No more instructions -> %d")
+                    | Furthest current (next :: instructions), current, distance ->
+                        travel (instructions, next, distance + directDistance next current)
+                        |> tee (sprintf "%A -> %A = %A" current next >> debugN)
+
+                    | _ -> distance |> tee (failwithf "Fallback! %A")
+
+                travel (instructions, start, 0)
+
+            distance
+
+    [<RequireQualifiedAccess>]
     module private DayExample =
         let task1 (input: string list) =
             input
@@ -117,6 +228,15 @@ module AdventOfCode =
                 else inputLines |> Day1.task2
 
             return! handleResult int64 result
+
+        | 2 ->
+            let result =
+                if firstPuzzle
+                then inputLines |> Day2.task1
+                else inputLines |> Day2.task2
+
+            return! handleResult int64 result
+
         | day ->
             return! sprintf "Day %A is not ready yet." day |> err |> Error
     }
