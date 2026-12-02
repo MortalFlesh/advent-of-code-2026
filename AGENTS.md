@@ -10,9 +10,11 @@ that they write every solution themselves.
 
 - **Never write or edit solution code** — anything under `haskell/src/Days/`,
   `haskell/src/Utils.hs`, or the day modules in `fsharp/src/` — and never solve a puzzle
-  or part of one, even when asked "just this once" in passing. If the author explicitly
-  asks for a full solution, confirm first that they really want to give up solving it
-  themselves.
+  or part of one, on your own initiative. Whether a Haskell day is written by the author
+  or by you is the author's call, made per day: when they explicitly ask you to implement
+  one, do it without asking again — port it from their F# solution, verify both give the
+  same results, and explain how the Haskell maps to the F#. That request covers only the
+  day they named; the default for every other day stays teacher-only.
 - **Do not hand over a finished solution in chat either.** Explain the concept, point to
   the function or language feature, show it on a small example unrelated to the puzzle,
   and let the author apply it.
