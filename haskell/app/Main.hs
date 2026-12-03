@@ -10,6 +10,7 @@ import Utils (readContent, readLines, trim)
 import Days.Day00 qualified as Day00
 import Days.Day01 qualified as Day01
 import Days.Day02 qualified as Day02
+import Days.Day03 qualified as Day03
 
 data Puzzle = First | Second
 
@@ -28,6 +29,8 @@ solve 1 First = Just (show . Day01.task1)
 solve 1 Second = Just (show . Day01.task2)
 solve 2 First = Just (show . Day02.task1)
 solve 2 Second = Just (show . Day02.task2)
+solve 3 First = Just (show . Day03.task1)
+solve 3 Second = Just (show . Day03.task2)
 solve _ _ = Nothing
 
 usage :: String

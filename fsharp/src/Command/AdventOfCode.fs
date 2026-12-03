@@ -11,6 +11,10 @@ module AdventOfCode =
 
     // todo - add more days here ...
 
+    let isDebug = false
+    let debug (msg: string) = if isDebug then printf "%s" msg
+    let debugN (msg: string) = if isDebug then printfn "%s" msg
+
     [<RequireQualifiedAccess>]
     module private Day1 =
         let task1 (input: string list) =
@@ -55,10 +59,6 @@ module AdventOfCode =
         type Instruction = char
         type Instructions = Instruction list
         type Distance = int
-
-        let isDebug = false
-        let debug (msg: string) = if isDebug then printf "%s" msg
-        let debugN (msg: string) = if isDebug then printfn "%s" msg
 
         let task1 (input: string list) =
             let instructions =
@@ -151,6 +151,187 @@ module AdventOfCode =
             distance
 
     [<RequireQualifiedAccess>]
+    module private Day3 =
+        /// Position of the tree (`x` * `y`)
+        type Position = int * int
+        type TreeMap = Map<Position, Position>
+
+        let dump (maxX, maxY) (map: TreeMap) =
+            for y in 0 .. maxY do
+                for x in 0 .. maxX do
+                    map
+                    |> Map.tryFind (x, y)
+                    |> Option.map (fun _ -> "#")
+                    |> Option.defaultValue "."
+                    |> printf "%s"
+                printfn ""
+
+        let task1 (input: string list) =
+            let maxY = input.Length - 1
+            let maxX = input[0].Length - 1
+
+            let treeMap: TreeMap =
+                input
+                |> List.mapi (fun y line ->
+                    line
+                    |> String.toCharList
+                    |> List.mapi (fun x item -> x, item)
+                    |> List.choose(function
+                        | x, '#' -> Some ((x, y), (x, y))
+                        | _ -> None
+                    )
+                )
+                |> List.concat
+                |> Map.ofList
+
+            if maxY < 10 then dump (maxX, maxY) treeMap
+
+            /// Count rectangles in the tree map, where `a` is the given position (`x, y`)
+            ///
+            /// a - b
+            /// |   |
+            /// c - d
+            let rec countRectangles (map: TreeMap): Position -> int = fun (aX, aY as a) ->
+                debugN <| sprintf "\nChecking: a[%d, %d]" aX aY
+                seq {
+                    for bX in aX + 1 .. maxX do
+                        if map |> Map.containsKey(bX, aY) then yield bX, aY, bX - aX
+                }
+                |> Seq.choose (fun (bX, bY, lineLength) ->
+                    maybe {
+                        debug <| sprintf " -<%d>- b[%d, %d]" lineLength bX bY
+                        let! cX, cY = map |> Map.tryFind (aX, aY + lineLength)
+                        debug <| sprintf " c[%d, %d]" cX cY
+                        let! dX, dY = map |> Map.tryFind (bX, bY + lineLength)
+                        debugN <| sprintf " d[%d, %d]" dX dY
+
+                        return 1
+                    }
+                    |> Option.teeNone (fun _ -> debugN " -")
+                )
+                |> Seq.sum
+
+            let countRectangles map =
+                let countRectangles = countRectangles map
+
+                [
+                    for y in 0 .. maxY do
+                        for x in 0 .. maxY do
+                            let isRectangle =
+                                map
+                                |> Map.tryFind (x, y)
+                                |> Option.map countRectangles
+                                |> Option.defaultValue 0
+
+                            if isRectangle > 0 then
+                                debugN <| sprintf "[%d, %x] -> rectangle" x y
+
+                            isRectangle
+                ]
+                |> List.sum
+
+            countRectangles treeMap
+
+        let task2 (input: string list) =
+            let maxY = input.Length - 1
+            let maxX = input[0].Length - 1
+
+            let treeMap: TreeMap =
+                input
+                |> List.mapi (fun y line ->
+                    line
+                    |> String.toCharList
+                    |> List.mapi (fun x item -> x, item)
+                    |> List.choose(function
+                        | x, '#' -> Some ((x, y), (x, y))
+                        | _ -> None
+                    )
+                )
+                |> List.concat
+                |> Map.ofList
+
+            if maxY < 10 then dump (maxX, maxY) treeMap
+
+            /// Count rectangles in the tree map, where `a` is the given position (`x, y`)
+            /// This function also allows rotated rectangles
+            ///
+            /// a - b
+            /// |   |
+            /// c - dm
+            let rec countRectangles (map: TreeMap): Position -> int = fun (aX, aY as a) ->
+                debugN <| sprintf "\nChecking: a[%d, %d]" aX aY
+                seq {
+                    // b in line - length in line only
+                    for bX in aX + 1 .. maxX do
+                        let possibleB = bX, aY
+                        if map |> Map.containsKey possibleB then yield possibleB, bX - aX, (bX - aX, 0)
+
+                    // max possible Length in the angle (so it fits the map)
+                    let maxL = maxX - 1
+                    debugN <| sprintf "max L: %d" maxL
+
+                    // rotations - length in different angle
+                    for l in 1 .. maxL do
+                        let rotations =
+                            [
+                                let x = l
+                                let y = l
+
+                                yield x, y
+
+                                let mutable loopX = x
+                                while loopX > 1 do
+                                    loopX <- loopX - 1
+                                    yield loopX, y
+
+                                let mutable loopY = y
+                                while loopY > 1 do
+                                    loopY <- loopY - 1
+                                    yield x, loopY
+                            ]
+
+                        for rX, rY in rotations do
+                            let bX, bY as possibleB = aX + rX, aY + rY
+                            debugN <| sprintf "L:%d | R:[%d, %d] -> b? [%d, %d]" l rX rY bX bY
+
+                            if map |> Map.containsKey possibleB then yield possibleB, l, (bX - aX, bY - aY)
+                }
+                |> Seq.choose (fun ((bX, bY), l, (lX, lY)) ->
+                    maybe {
+                        debug <| sprintf " -<%d, %d>(L:%d)- b[%d, %d]" lX lY l bX bY
+                        let! cX, cY = map |> Map.tryFind (aX - lY, aY + lX) // todo: C a pak D se musi pocitat jinak, protoze se posouvaji na druhou stranu
+                        debug <| sprintf " c[%d, %d]" cX cY
+                        let! dX, dY = map |> Map.tryFind (bX - lY, bY + lX)
+                        debugN <| sprintf " d[%d, %d]" dX dY
+
+                        return 1
+                    }
+                    |> Option.teeNone (fun _ -> debugN " -")
+                )
+                |> Seq.sum
+
+            let countRectangles map =
+                let countRectangles = countRectangles map
+
+                [
+                    for y in 0 .. maxY do
+                        for x in 0 .. maxY do
+                            let isRectangle =
+                                map
+                                |> Map.tryFind (x, y)
+                                |> Option.map countRectangles
+                                |> Option.defaultValue 0
+
+                            if isRectangle > 0 then
+                                debugN <| sprintf "[%d, %x] -> rectangle" x y
+
+                            isRectangle
+                ]
+                |> List.sum
+
+            countRectangles treeMap
+
+    [<RequireQualifiedAccess>]
     module private DayExample =
         let task1 (input: string list) =
             input
@@ -234,6 +415,14 @@ module AdventOfCode =
                 if firstPuzzle
                 then inputLines |> Day2.task1
                 else inputLines |> Day2.task2
+
+            return! handleResult int64 result
+
+        | 3 ->
+            let result =
+                if firstPuzzle
+                then inputLines |> Day3.task1
+                else inputLines |> Day3.task2
 
             return! handleResult int64 result
 
